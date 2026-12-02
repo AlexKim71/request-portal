@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1380" viewBox="0 0 1600 1380">
+  <defs>
+    <style>
+      text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #202a31; }
+      .participant { font-size: 19px; font-weight: 600; }
+      .message { font-size: 17px; }
+      .lifeline { stroke: #8c969d; stroke-width: 2; stroke-dasharray: 8 8; }
+      .call { stroke: #263238; stroke-width: 2.4; fill: none; }
+      .reply { stroke: #455a64; stroke-width: 2.2; stroke-dasharray: 8 6; fill: none; }
+      .tip { fill: #263238; }
+    </style>
+  </defs>
+  <rect width="1600" height="1380" fill="#ffffff"/>
+  <g>
+    <rect x="45" y="78" width="210" height="62" rx="8" fill="#e8eaf6" stroke="#66717a" stroke-width="2"/>
+    <rect x="345" y="78" width="210" height="62" rx="8" fill="#e8eaf6" stroke="#66717a" stroke-width="2"/>
+    <rect x="610" y="78" width="340" height="62" rx="8" fill="#e8eaf6" stroke="#66717a" stroke-width="2"/>
+    <rect x="995" y="78" width="270" height="62" rx="8" fill="#e8eaf6" stroke="#66717a" stroke-width="2"/>
+    <rect x="1325" y="78" width="230" height="62" rx="8" fill="#e8eaf6" stroke="#66717a" stroke-width="2"/>
+    <text class="participant" x="150" y="117" text-anchor="middle">Клієнт</text>
+    <text class="participant" x="450" y="117" text-anchor="middle">Браузер</text>
+    <text class="participant" x="780" y="117" text-anchor="middle">ClientRequestController</text>
+    <text class="participant" x="1130" y="117" text-anchor="middle">StoreClientRequest</text>
+    <text class="participant" x="1440" y="117" text-anchor="middle">База даних</text>
+  </g>
+
+  <path class="lifeline" d="M150 140 V1340"/>
+  <path class="lifeline" d="M450 140 V1340"/>
+  <path class="lifeline" d="M780 140 V1340"/>
+  <path class="lifeline" d="M1130 140 V1340"/>
+  <path class="lifeline" d="M1440 140 V1340"/>
+
+  <g>
+    <text class="message" x="300" y="188" text-anchor="middle">Заповнити форму звернення</text>
+    <path class="call" d="M150 210 H436"/>
+    <path class="tip" d="M450 210 L436 202 L436 218 Z"/>
+
+    <text class="message" x="615" y="288" text-anchor="middle">POST /my/requests</text>
+    <path class="call" d="M450 310 H766"/>
+    <path class="tip" d="M780 310 L766 302 L766 318 Z"/>
+
+    <text class="message" x="955" y="388" text-anchor="middle">Валідувати дані запиту</text>
+    <path class="call" d="M780 410 H1116"/>
+    <path class="tip" d="M1130 410 L1116 402 L1116 418 Z"/>
+
+    <text class="message" x="955" y="488" text-anchor="middle">Повернути перевірені дані</text>
+    <path class="reply" d="M1130 510 H794"/>
+    <path class="tip" d="M780 510 L794 502 L794 518 Z"/>
+
+    <text class="message" x="1285" y="588" text-anchor="middle">BEGIN транзакції</text>
+    <path class="call" d="M780 610 H1426"/>
+    <path class="tip" d="M1440 610 L1426 602 L1426 618 Z"/>
+
+    <text class="message" x="1285" y="688" text-anchor="middle">INSERT client_requests</text>
+    <text class="message" x="1285" y="714" text-anchor="middle">number UNIQUE; status = new</text>
+    <path class="call" d="M780 730 H1426"/>
+    <path class="tip" d="M1440 730 L1426 722 L1426 738 Z"/>
+
+    <text class="message" x="1285" y="818" text-anchor="middle">INSERT request_histories</text>
+    <text class="message" x="1285" y="844" text-anchor="middle">from_status = NULL; to_status = new</text>
+    <text class="message" x="1285" y="870" text-anchor="middle">is_internal = false</text>
+    <path class="call" d="M780 890 H1426"/>
+    <path class="tip" d="M1440 890 L1426 882 L1426 898 Z"/>
+
+    <text class="message" x="1285" y="968" text-anchor="middle">COMMIT транзакції</text>
+    <path class="call" d="M780 990 H1426"/>
+    <path class="tip" d="M1440 990 L1426 982 L1426 998 Z"/>
+
+    <text class="message" x="1285" y="1068" text-anchor="middle">Транзакцію зафіксовано</text>
+    <path class="reply" d="M1440 1090 H794"/>
+    <path class="tip" d="M780 1090 L794 1082 L794 1098 Z"/>
+
+    <text class="message" x="615" y="1168" text-anchor="middle">302 Redirect на сторінку звернення</text>
+    <path class="reply" d="M780 1190 H464"/>
+    <path class="tip" d="M450 1190 L464 1182 L464 1198 Z"/>
+
+    <text class="message" x="300" y="1268" text-anchor="middle">Показати номер створеного звернення</text>
+    <path class="reply" d="M450 1290 H164"/>
+    <path class="tip" d="M150 1290 L164 1282 L164 1298 Z"/>
+  </g>
+</svg>
