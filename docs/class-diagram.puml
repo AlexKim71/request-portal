@@ -1,0 +1,194 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam dpi 300
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #E8EEF5
+skinparam classBorderColor #5C6B73
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1E293B
+skinparam arrowColor #475569
+skinparam arrowThickness 1.2
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #D97706
+skinparam class {
+    BackgroundColor #FFFFFF
+    HeaderBackgroundColor #E8EEF5
+    BorderColor #5C6B73
+    FontColor #1E293B
+}
+skinparam note {
+    BackgroundColor #FFFBEB
+    BorderColor #D97706
+}
+
+class Service <<Model>> {
+    +id: int
+    +name: string
+    +description: text?
+    +is_active: bool
+    +clientRequests(): HasMany
+    +scopeActive(query)
+}
+
+class User <<Model>> {
+    +id: int
+    +name: string
+    +email: string {unique}
+    +role: UserRole
+    +email_verified_at: datetime?
+    +password: string {hidden, hashed}
+    +remember_token: string? {hidden}
+    +isManager(): bool
+    +isClient(): bool
+    +getRedirectRoute(): string
+    +clientRequests(): HasMany
+    +assignedRequests(): HasMany
+}
+
+class ClientRequest <<Model>> {
+    +id: int
+    +number: string {unique}
+    +status: RequestStatus
+    +subject: string
+    +body: text
+    +contact_name: string
+    +contact_email: string
+    +contact_phone: string?
+    +rejection_reason: text?
+    +service_id: int
+    +client_id: int
+    +manager_id: int?
+    #booted(): void {static}
+    +{static} generateNumber(): string
+    +service(): BelongsTo
+    +client(): BelongsTo
+    +manager(): BelongsTo
+    +histories(): HasMany
+    +publicHistories(): HasMany
+}
+
+class RequestHistory <<Model>> {
+    +id: int
+    +client_request_id: int
+    +user_id: int
+    +from_status: RequestStatus?
+    +to_status: RequestStatus
+    +is_internal: bool = false
+    +comment: text?
+    +clientRequest(): BelongsTo
+    +user(): BelongsTo
+}
+
+class ClientRequestController <<Controller>> {
+    +index(request: Request)
+    +create()
+    +store(request: StoreClientRequest)
+    +show(clientRequest: ClientRequest)
+    +cancel(request: Request, clientRequest: ClientRequest)
+    +comment(request: StoreComment, clientRequest: ClientRequest)
+}
+
+class ManagerRequestController <<Controller>> {
+    +index(request: Request)
+    +show(clientRequest: ClientRequest)
+    +assign(request: Request, clientRequest: ClientRequest)
+    +updateStatus(request: UpdateRequestStatus, clientRequest: ClientRequest)
+}
+
+class ClientRequestPolicy <<Policy>> {
+    +viewAny(user: User): bool
+    +view(user: User, request: ClientRequest): bool
+    +create(user: User): bool
+    +cancel(user: User, request: ClientRequest): bool
+    +manage(user: User): bool
+}
+
+class RequestStatusTransition <<Service>> {
+    -ALLOWED: array
+    +{static} canTransition(from: RequestStatus, to: RequestStatus): bool
+    +{static} allowedNext(from: RequestStatus): RequestStatus[]
+}
+
+enum RequestStatus <<Enum>> {
+    NEW
+    IN_PROGRESS
+    COMPLETED
+    REJECTED
+}
+
+enum UserRole <<Enum>> {
+    CLIENT
+    MANAGER
+}
+
+Service "1" -down- "0..*" ClientRequest : надається
+User "1" -down- "0..*" ClientRequest : створює\n(client_id)
+User "0..1" -down- "0..*" ClientRequest : керує\n(manager_id)
+ClientRequest "1" -down- "0..*" RequestHistory : має
+User "1" -down- "0..*" RequestHistory : має
+
+ClientRequest ..> RequestStatus : використовує
+RequestHistory ..> RequestStatus : використовує
+User ..> UserRole : використовує
+RequestStatusTransition ..> RequestStatus : використовує
+
+ClientRequestController ..> ClientRequestPolicy : перевіряє
+ManagerRequestController ..> ClientRequestPolicy : перевіряє
+ClientRequestController ..> RequestHistory : створює
+ManagerRequestController ..> RequestHistory : створює
+ManagerRequestController ..> RequestStatusTransition : використовує
+
+note bottom of ClientRequestController
+  show(): Policy::view дозволяє власнику
+  звернення та менеджеру переглядати його.
+
+  comment(): зберігає запис у RequestHistory.
+  is_internal=true лише для менеджера;
+  коментар клієнта завжди публічний.
+end note
+
+note bottom of ClientRequestPolicy
+  Окремого comment ability у Policy немає.
+  comment() авторизується через view().
+end note
+
+note bottom of RequestHistory
+  from_status nullable для початкового запису;
+  is_internal має default false.
+end note
+
+together {
+    class ClientRequestController
+    class ManagerRequestController
+}
+together {
+    class User
+    class Service
+}
+together {
+    class RequestStatusTransition
+    enum RequestStatus
+    enum UserRole
+}
+
+ClientRequestController -[hidden]right- ManagerRequestController
+User -[hidden]right- Service
+RequestStatusTransition -[hidden]right- RequestStatus
+RequestStatus -[hidden]right- UserRole
+ClientRequestController -[hidden]down- ClientRequestPolicy
+ClientRequestPolicy -[hidden]down- User
+User -[hidden]down- ClientRequest
+Service -[hidden]down- ClientRequest
+ClientRequest -[hidden]down- RequestHistory
+RequestHistory -[hidden]down- RequestStatusTransition
+@enduml
